@@ -195,6 +195,8 @@ export interface GitCommitOptions {
     /** The caller has not run `prepareCommitContext`, so an empty result must keep the index. */
     readonly unverified?: boolean;
   };
+  /** Extra variables for `git commit`, which its hooks inherit. */
+  readonly env?: NodeJS.ProcessEnv;
 }
 
 export interface GitDeleteLocalBranchInput {
@@ -447,7 +449,11 @@ export class GitVcsDriver extends Context.Service<
     readonly pushCurrentBranch: (
       cwd: string,
       fallbackBranch: string | null,
-      options?: { readonly remoteName?: string | null },
+      options?: {
+        readonly remoteName?: string | null;
+        /** Extra variables for `git push`, which its hooks inherit. */
+        readonly env?: NodeJS.ProcessEnv;
+      },
     ) => Effect.Effect<GitPushResult, GitCommandError>;
     /** The hooks a push from `cwd` would run now; null when it would run none. */
     readonly pushHooks: (cwd: string) => Effect.Effect<PushHooks | null, GitCommandError>;
