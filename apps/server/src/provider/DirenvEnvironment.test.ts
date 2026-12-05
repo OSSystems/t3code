@@ -345,6 +345,22 @@ describe("applyDirenvEnvironment", () => {
       ),
     ).toEqual({ ...instanceEnv, FOO: "bar" });
   });
+
+  it("adds the .envrc PATH entries when the provider PATH differs from the server PATH", () => {
+    // The server re-reads the login shell PATH after providers copy their environment.
+    const refreshedServerEnv = { ...serverEnv, PATH: "/home/user/.local/bin:/usr/bin" };
+    const providerEnv = { ...serverEnv, PATH: "/opt/provider/bin:/usr/bin" };
+
+    expect(
+      DirenvEnvironment.applyDirenvEnvironment(
+        providerEnv,
+        { PATH: "/nix/store/go/bin:/nix/store/lint/bin:/home/user/.local/bin:/usr/bin" },
+        refreshedServerEnv,
+      ).PATH,
+    ).toBe(
+      "/nix/store/go/bin:/nix/store/lint/bin:/home/user/.local/bin:/opt/provider/bin:/usr/bin",
+    );
+  });
 });
 
 describe("DirenvEnvironment.devShells", () => {
