@@ -4,10 +4,8 @@ import type { ThreadId } from "@t3tools/contracts";
 export type DirenvEnvironmentDiff = Readonly<Record<string, string | null>>;
 
 /**
- * Apply a direnv diff over a provider's launch environment. Values the
- * provider instance set itself (anything differing from the server's own
- * environment, like `CODEX_HOME` or `CLAUDE_CONFIG_DIR`) are explicit user
- * configuration and win over the project's `.envrc`.
+ * Values the provider set itself (differing from the server environment, like `CLAUDE_CONFIG_DIR`)
+ * win over the `.envrc`. A differing PATH instead gets the `.envrc` entries in front.
  */
 export function applyDirenvEnvironment(
   base: NodeJS.ProcessEnv,
@@ -17,11 +15,29 @@ export function applyDirenvEnvironment(
   if (!diff) return base;
   const next: NodeJS.ProcessEnv = { ...base };
   for (const [name, value] of Object.entries(diff)) {
+    // A provider copies PATH when it is built, and the server refreshes its own PATH from the
+    // login shell later. So PATH can differ without user configuration: add the .envrc entries.
+    if (
+      name === "PATH" &&
+      value !== null &&
+      base.PATH !== undefined &&
+      base.PATH !== serverEnv.PATH
+    ) {
+      next.PATH = prependMissingPathEntries(value, base.PATH);
+      continue;
+    }
     if (base[name] !== serverEnv[name]) continue;
     if (value === null) delete next[name];
     else next[name] = value;
   }
   return next;
+}
+
+function prependMissingPathEntries(direnvPath: string, basePath: string): string {
+  const baseEntries = basePath.split(":");
+  const known = new Set(baseEntries);
+  const added = direnvPath.split(":").filter((entry) => !known.has(entry));
+  return [...added, ...baseEntries].join(":");
 }
 
 // ProviderSessionManagerV2 loads the diff before opening a session; adapters
