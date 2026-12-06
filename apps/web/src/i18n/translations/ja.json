@@ -10412,6 +10412,10 @@
       }
     ]
   ],
+  "34533e0a0f518fa3": "Could not allow the .envrc",
+  "3e65f026316258af": "Allowed · applies to your next message",
+  "97d2cd12765ccb15": "Allowing…",
+  "c7d1d24a8721f7bf": "Allow .envrc",
   "6c7a46304d5a10a9": ["使用量の上限に達しました。", ["resetTime"], " 以降に再試行してください。"],
   "1879b8ed43369156": "使用量の上限に達しました。",
   "f6d3932712b66fe8": [["label"], "、ツール呼び出しに失敗しました"],
@@ -20188,6 +20192,8 @@
   "dc537c6650e2c7b3": "インストール済み CLI バージョン 新しい 利用可能 Codex Claude Cursor Grok fx Kiro OpenCode update",
   "e53f6cbec5550e10": "再開 実行中 アクティブ 中断 作業 再起動 マシン クラッシュ デスクトップ 更新 自動 resume",
   "613eaeb9848690c9": "caffeinate スリープ 防止 スリープしない 電源 ノートパソコン 蓋 inhibit sleep",
+  "24206b260a0da7a9": "Load direnv environment",
+  "d91f201f474d7129": "envrc nix flake devenv mise dev shell path tools environment variables agents",
   "97da9f198299a802": "バランス パフォーマンス バッテリー節約 詳細 Git フェッチ プロバイダー ヘルス 更新 ホスト 電源 モニター アイドル ポリシー battery",
   "2daed4667c7dad3b": "デフォルト ワークスペース モード 下書き ローカル ワークツリー workspace",
   "bc2c491bd598d957": "サブモジュール",
