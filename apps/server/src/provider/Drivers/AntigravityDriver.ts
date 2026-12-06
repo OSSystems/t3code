@@ -1,4 +1,5 @@
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
+import { applyDirenvEnvironment } from "../DirenvEnvironment.ts";
 import {
   ANTIGRAVITY_DEFAULT_MODEL,
   AntigravitySettings,
@@ -765,11 +766,15 @@ export const AntigravityDriver: ProviderDriver<
       // `buildAntigravityAcpSpawnInput` sets `extendEnv: false`, so thread variables only reach the
       // agent's shell through `baseEnv`.
       const { processEnvironment: threadEnvironment, profileMcpLogFile, ...runtimeInput } = input;
+      const direnvEnvironment = applyDirenvEnvironment(
+        processEnvironment,
+        runtimeInput.direnvEnvironment,
+      );
       const { executable, spawn, profileMcpNames } = yield* prepareSpawn(
         runtimeInput.cwd,
         threadEnvironment === undefined
-          ? processEnvironment
-          : { ...processEnvironment, ...threadEnvironment },
+          ? direnvEnvironment
+          : { ...direnvEnvironment, ...threadEnvironment },
         profileMcpLogFile,
       );
       const { makeAntigravityAcpRuntime } = yield* loadAcpSupport;

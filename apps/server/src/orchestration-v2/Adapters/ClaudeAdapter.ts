@@ -278,6 +278,7 @@ import {
 import { turnScopedSelectionTransition } from "@t3tools/provider-core/server/selectionTransition";
 import { providerMessageTextWithAttachmentPaths } from "@t3tools/provider-core/server/attachmentPrompt";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
+import * as DirenvEnvironment from "../../provider/DirenvEnvironment.ts";
 import {
   ProviderAdapterDriverCreateError,
   type ProviderAdapterDriverCreateInput,
@@ -15534,7 +15535,10 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             ...(sdkSettings === undefined ? {} : { sdkSettings }),
             environment: claudeQueryEnvironment(
               {
-                ...adapterOptions.environment,
+                ...DirenvEnvironment.withThreadDirenvEnvironment(
+                  adapterOptions.environment,
+                  turnInput.threadId,
+                ),
                 ...ProviderAdapter.runtimePolicyEnvironment(turnInput.runtimePolicy),
               },
               turnInput.appThread,

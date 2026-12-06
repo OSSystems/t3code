@@ -64,6 +64,7 @@ import * as ProviderHost from "@t3tools/provider-core/server/ProviderHost";
 import { mcpToolPresentation } from "@t3tools/provider-core/server/mcpToolPresentation";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import * as ProviderEventLoggers from "@t3tools/provider-core/server/ProviderEventLoggers";
+import * as DirenvEnvironment from "@t3tools/provider-core/server/direnvEnvironment";
 import {
   structuralProtocolMethod,
   summarizeNativeProtocolPayload,
@@ -1204,7 +1205,7 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
             : {}),
           // An external server keeps the environment it was started with.
           environment: {
-            ...options.environment,
+            ...DirenvEnvironment.withThreadDirenvEnvironment(options.environment, input.threadId),
             ...ProviderAdapter.runtimePolicyEnvironment(input.runtimePolicy),
           },
         });
