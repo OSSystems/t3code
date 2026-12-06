@@ -195,12 +195,17 @@ export class TerminalCwdRecovery extends Context.Reference<
   (error: TerminalCwdNotFoundError) => Effect.Effect<void, TerminalCwdNotFoundError>
 >("t3/terminal/TerminalCwdRecovery", { defaultValue: () => (error) => Effect.fail(error) }) {}
 
+/** Server callers can also remove inherited variables, such as ones a project's `.envrc` unsets. */
+export type TerminalManagerOpenInput = TerminalOpenInput & {
+  readonly unsetEnv?: ReadonlyArray<string>;
+};
+
 export class TerminalManager extends Context.Service<
   TerminalManager,
   {
     /** `closeOnInterrupt` closes what a cancelled open started before another open can reuse it. */
     readonly open: (
-      input: TerminalOpenInput,
+      input: TerminalManagerOpenInput,
       options?: { readonly closeOnInterrupt?: boolean },
     ) => Effect.Effect<TerminalSessionSnapshot, TerminalError>;
 
