@@ -9,6 +9,7 @@ import type {
   OrchestrationV2PlanArtifact,
   OrchestrationV2ProjectedTurnItem,
   OrchestrationV2RunAttempt,
+  OrchestrationV2SystemNoticeAction,
   OrchestrationV2TurnItem,
   OrchestrationV2RunStatus,
 } from "@t3tools/contracts/orchestrationV2";
@@ -88,6 +89,8 @@ export interface WorkLogEntry {
   readonly toolIcon?: ToolActivityIcon;
   readonly toolSource?: ToolActivitySource;
   readonly sourceActivityKind?: string;
+  /** Button a notice offers, such as allowing a blocked `.envrc`. */
+  readonly warningAction?: OrchestrationV2SystemNoticeAction;
   readonly taskId?: string;
   readonly agentRole?: string;
   readonly toolData?: unknown;
@@ -465,6 +468,8 @@ function projectedWorkEntry(
         ...common,
         label: item.message,
         ...(item.level === "info" ? {} : { sourceActivityKind: "runtime.warning" }),
+        ...(item.detail ? { detail: item.detail } : {}),
+        ...(item.action ? { warningAction: item.action } : {}),
       };
     case "error": {
       const presentation = providerErrorPresentation(item, resolve, locale);

@@ -205,6 +205,7 @@ import {
   MCP_APP_RESOURCE_SCHEME,
 } from "@t3tools/shared/mcpApp";
 import { snapshotMcpApp } from "../../mcpApps/McpAppSnapshot.ts";
+import * as DirenvEnvironment from "../../provider/DirenvEnvironment.ts";
 import {
   ProviderAdapterDriverCreateError,
   type ProviderAdapterDriverCreateInput,
@@ -2688,13 +2689,19 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                     }),
                 ),
               );
+        const mcpServerEnvironment = codexMcpServerEnvironment(
+          DirenvEnvironment.withThreadDirenvEnvironment(adapterOptions.environment, input.threadId),
+        );
         const client = yield* clientFactory.open({
           instanceId: adapterOptions.instanceId,
           threadId: input.threadId,
           providerSessionId: input.providerSessionId,
           runtimePolicy: input.runtimePolicy,
           settings: resolvedRuntime?.config ?? adapterOptions.settings,
-          environment: resolvedRuntime?.environment ?? adapterOptions.environment,
+          environment: DirenvEnvironment.withThreadDirenvEnvironment(
+            resolvedRuntime?.environment ?? adapterOptions.environment,
+            input.threadId,
+          ),
         });
         const pluginSkillsReady = yield* makeCodexPluginSkillsReady(client);
         const backgroundCompactionEnabled = input.backgroundCompaction ?? Effect.succeed(false);
@@ -2924,7 +2931,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
           return yield* McpProviderSession.withCommandsOnFirstUse(relayed, {
             agent: "codex",
             cwd: cwd ?? process.cwd(),
-            environment: codexMcpServerEnvironment(adapterOptions.environment),
+            environment: mcpServerEnvironment,
           });
         });
         const waitForMentionedPlugin = (text: string) =>

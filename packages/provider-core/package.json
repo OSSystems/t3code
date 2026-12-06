@@ -11,6 +11,7 @@
     "./server/compatibility": "./src/server/compatibility.ts",
     "./server/auth": "./src/server/auth.ts",
     "./server/collectStreamText": "./src/server/collectStreamText.ts",
+    "./server/direnvEnvironment": "./src/server/direnvEnvironment.ts",
     "./server/driver": "./src/server/driver.ts",
     "./server/errors": "./src/server/errors.ts",
     "./server/failure": "./src/server/failure.ts",

@@ -1,3 +1,4 @@
+import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Path from "effect/Path";
 import * as CodexSampleUsage from "../../usage/CodexSampleUsage.ts";
 import { ServerConfig } from "../../config.ts";
@@ -66,6 +67,7 @@ import { resolveAttachmentPath, resolveAttachmentPathById } from "../../attachme
 import * as PortScanner from "../../preview/PortScanner.ts";
 import { isCodexAudio } from "../../provider/CodexAudio.ts";
 import soundWire from "../../provider/testFixtures/codexSoundWire.json" with { type: "json" };
+import * as DirenvEnvironment from "../../provider/DirenvEnvironment.ts";
 import * as ModelManifest from "../../provider/ModelManifest.ts";
 import { resolveProviderCompatibility } from "../../provider/providerCompatibility.ts";
 import * as ProviderReplayHarness from "../../../testkit/ProviderReplayHarness.ts";
@@ -710,6 +712,7 @@ const openCodexHarness = Effect.fn("CodexAdapter.test.openCodexHarness")(functio
     readonly attachmentsDir?: string;
     readonly runtimePolicy?: Partial<ProviderAdapter.ProviderAdapterRuntimePolicy>;
     readonly ensureThread?: boolean;
+    readonly environment?: NodeJS.ProcessEnv;
   } = {},
 ) {
   const scenario = options.scenario ?? "codex-test";
@@ -727,7 +730,7 @@ const openCodexHarness = Effect.fn("CodexAdapter.test.openCodexHarness")(functio
   const adapter = yield* CodexAdapter.makeCodexAdapter({
     instanceId: CODEX_DEFAULT_INSTANCE_ID,
     settings: DEFAULT_CODEX_SETTINGS,
-    environment: {},
+    environment: options.environment ?? {},
     clientFactory: {
       open: () =>
         Effect.succeed(
@@ -1864,6 +1867,16 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
     Effect.gen(function* () {
       const scenario = "launch-mcp-servers";
       let relayed: ReadonlyArray<string> | undefined;
+      let relayPath: string | undefined;
+      const { PATH } = yield* HostProcess.Environment;
+      yield* Effect.acquireRelease(
+        Effect.sync(() =>
+          DirenvEnvironment.setThreadDirenvEnvironment(ThreadId.make(`thread-${scenario}`), {
+            PATH: "/nix/store/tools/bin",
+          }),
+        ),
+        () => Effect.sync(() => DirenvEnvironment.clearAllThreadDirenvEnvironments()),
+      );
       yield* (yield* McpProviderSessions.McpProviderSessions).set({
         environmentId: EnvironmentId.make("environment-codex-mcp"),
         threadId: ThreadId.make(`thread-${scenario}`),
@@ -1872,8 +1885,9 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
         endpoint: "http://127.0.0.1:43123/mcp",
         authorizationHeader: "Bearer secret-codex-token",
         browserToolsAvailable: true,
-        relayCommands: (session) =>
+        relayCommands: (session, host) =>
           Effect.sync(() => {
+            relayPath = host.environment.PATH;
             relayed ??= session.tools?.servers.flatMap(({ name, transport, eager }) =>
               transport.type === "stdio" && !eager ? [name] : [],
             );
@@ -1942,6 +1956,7 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
       });
       const { controller, harness } = yield* openCodexHarness({
         scenario,
+        environment: { PATH },
         client: {
           onRequest: (method, _params, _ctrl, fallback) =>
             method === "config/read"
@@ -2018,6 +2033,7 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
       assert.notProperty(config, "mcp_servers.remote");
       // A command it already has under that name stays a command, not a relay address.
       assert.deepEqual(relayed, ["managed", "devtools"]);
+      assert.equal(relayPath, "/nix/store/tools/bin");
       assert.equal(config["mcp_servers.remote.enabled"], false);
       assert.deepEqual(config["mcp_servers.linear"], {
         url: "https://mcp.linear.app/mcp",

@@ -70,6 +70,7 @@ import { mergeProviderInstanceEnvironment } from "@t3tools/provider-core/server/
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as ProviderContinuationRequests from "@t3tools/provider-core/server/ProviderContinuationRequests";
+import * as DirenvEnvironment from "@t3tools/provider-core/server/direnvEnvironment";
 import {
   ProviderAdapterDriverCreateError,
   type ProviderAdapterDriver,
@@ -518,7 +519,7 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
             launchArgs: resolvedLaunchArgs.args,
             // PortScanner.AGENT_THREAD_ENV, as a literal because this package cannot reach apps/server.
             environment: {
-              ...options.environment,
+              ...DirenvEnvironment.withThreadDirenvEnvironment(options.environment, input.threadId),
               ...ProviderAdapter.runtimePolicyEnvironment(input.runtimePolicy),
               T3CODE_THREAD_ID: input.threadId,
             },

@@ -70,6 +70,7 @@ import { mcpToolPresentation } from "@t3tools/provider-core/server/mcpToolPresen
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import * as McpProviderSession from "@t3tools/provider-core/server/mcpSession";
 import * as ProviderEventLoggers from "@t3tools/provider-core/server/ProviderEventLoggers";
+import * as DirenvEnvironment from "@t3tools/provider-core/server/direnvEnvironment";
 import {
   structuralProtocolMethod,
   summarizeNativeProtocolPayload,
@@ -1308,7 +1309,7 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
         const cwd = input.runtimePolicy.cwd ?? host.paths.cwd;
         const backgroundCompactionEnabled = input.backgroundCompaction ?? Effect.succeed(false);
         const environment = {
-          ...options.environment,
+          ...DirenvEnvironment.withThreadDirenvEnvironment(options.environment, input.threadId),
           ...ProviderAdapter.runtimePolicyEnvironment(input.runtimePolicy),
         };
         const connection = yield* runtime.connectToOpenCodeServer({

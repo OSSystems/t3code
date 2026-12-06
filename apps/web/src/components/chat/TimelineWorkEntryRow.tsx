@@ -7,6 +7,7 @@ import {
   userInputRequestQuestions,
 } from "@t3tools/client-runtime/work-log/user-input";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import {
   ORCHESTRATION_V2_WORKSPACE_PREPARATION_FAILURE_CODE,
   type OrchestrationV2ThreadReference,
@@ -33,7 +34,15 @@ import {
 } from "@t3tools/client-runtime/work-log/item-detail";
 import { claudeSkillInvocation, commandNotificationLabel } from "@t3tools/shared/toolActivity";
 import { msg, T, useGT, useMessages, Var, select, part } from "gt-react";
-import { memo, use, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  memo,
+  use,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+} from "react";
 import {
   workEntryDisplayIndicatesToolFailure,
   workEntrySignalsSevereFailure,
@@ -66,6 +75,9 @@ import * as Atom from "effect/reactivity/Atom";
 import { environmentPresentations } from "../../state/presentation";
 import { useLinkedEnvironments } from "../../state/peerLinks";
 import { useTurnItemDetail } from "../../state/queries";
+import { threadEnvironment } from "../../state/threads";
+import { useAtomCommand } from "../../state/use-atom-command";
+import { toastManager } from "../ui/toast";
 import { workEntryDisplayLabel, workEntryReadOutput } from "./MessagesTimeline.logic";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
@@ -349,6 +361,61 @@ function rowRelatedThreads(
       ? item.answeredBy
       : threadActionReference(item, environmentId);
   return reference ? [reference] : [];
+}
+
+/** Allows the thread's blocked `.envrc`; the next message loads it. */
+// The virtualized timeline remounts rows, so the outcome outlives the button.
+const allowedDirenvWarnings = new Set<string>();
+
+function AllowDirenvButton({
+  threadRef,
+  warningId,
+}: {
+  readonly threadRef: ScopedThreadRef;
+  readonly warningId: string;
+}) {
+  const gt = useGT();
+  const allowDirenv = useAtomCommand(threadEnvironment.allowDirenv);
+  const [state, setState] = useState<"idle" | "pending" | "allowed">(() =>
+    allowedDirenvWarnings.has(warningId) ? "allowed" : "idle",
+  );
+  const onClick = async (event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    setState("pending");
+    const result = await allowDirenv({
+      environmentId: threadRef.environmentId,
+      input: { threadId: threadRef.threadId },
+    });
+    if (result._tag === "Success" && result.value.allowed) {
+      allowedDirenvWarnings.add(warningId);
+      setState("allowed");
+      return;
+    }
+    setState("idle");
+    if (result._tag === "Success") {
+      toastManager.add({
+        type: "error",
+        title: gt`Could not allow the .envrc`,
+        description: result.value.error,
+      });
+    }
+  };
+  return (
+    <Button
+      disabled={state !== "idle"}
+      onClick={onClick}
+      onKeyDown={(event) => event.stopPropagation()}
+      size="xs"
+      type="button"
+      variant="ghost-muted"
+    >
+      {state === "allowed"
+        ? gt`Allowed · applies to your next message`
+        : state === "pending"
+          ? gt`Allowing…`
+          : gt`Allow .envrc`}
+    </Button>
+  );
 }
 
 export const SimpleWorkEntryRow = memo(function SimpleWorkEntryRow(props: WorkEntryRowProps) {
@@ -914,6 +981,9 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
                 )}
               />
             </span>
+          ) : null}
+          {workEntry.warningAction?.type === "direnv.allow" && threadRef ? (
+            <AllowDirenvButton threadRef={threadRef} warningId={workEntry.id} />
           ) : null}
         </>
       }

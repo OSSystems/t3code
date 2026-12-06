@@ -56,6 +56,7 @@
     "./previewCapture": "./src/previewCapture.ts",
     "./project": "./src/project.ts",
     "./projectClone": "./src/projectClone.ts",
+    "./projectEnvironment": "./src/projectEnvironment.ts",
     "./provider": "./src/provider.ts",
     "./providerInstance": "./src/providerInstance.ts",
     "./providerPolicy": "./src/providerPolicy.ts",
