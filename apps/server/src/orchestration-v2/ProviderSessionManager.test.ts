@@ -1208,6 +1208,7 @@ it.effect("an update waits for a busy shared runtime to close before replacing i
       const threadId = ThreadId.make("thread-provider-update");
       const providerSessionId = idAllocator.derive.providerSession({
         providerInstanceId: modelSelection.instanceId,
+        projectId: ProjectId.make("project-provider-session-manager"),
       });
       yield* eventSink.write({
         events: [yield* makeThreadCreatedEvent({ idAllocator, threadId, now })],
@@ -1283,6 +1284,7 @@ it.effect(
         const threadId = ThreadId.make("thread-update-after-background-work");
         const providerSessionId = idAllocator.derive.providerSession({
           providerInstanceId: modelSelection.instanceId,
+          projectId: ProjectId.make("project-provider-session-manager"),
         });
         yield* eventSink.write({
           events: [yield* makeThreadCreatedEvent({ idAllocator, threadId, now })],
@@ -1373,6 +1375,7 @@ it.effect.each([false, true])(
         const threadId = ThreadId.make("thread-provider-session-manager-superseded");
         const providerSessionId = idAllocator.derive.providerSession({
           providerInstanceId: modelSelection.instanceId,
+          projectId: ProjectId.make("project-provider-session-manager"),
         });
         yield* eventSink.write({
           events: [yield* makeThreadCreatedEvent({ idAllocator, threadId, now })],
@@ -1568,6 +1571,7 @@ it.effect(
         const sibling = ThreadId.make("thread-provider-session-manager-release-sibling");
         const providerSessionId = idAllocator.derive.providerSession({
           providerInstanceId: modelSelection.instanceId,
+          projectId: ProjectId.make("project-provider-session-manager"),
         });
         yield* eventSink.write({
           events: [
@@ -2256,6 +2260,7 @@ it.effect.each([
         });
         const providerSessionId = idAllocator.derive.providerSession({
           providerInstanceId: modelSelection.instanceId,
+          projectId: ProjectId.make("project-provider-session-manager"),
         });
 
         yield* eventSink.write({
@@ -2851,6 +2856,7 @@ it.effect(
         const parentRunId = idAllocator.derive.run({ threadId: parentThreadId, ordinal: 1 });
         const providerSessionId = idAllocator.derive.providerSession({
           providerInstanceId: modelSelection.instanceId,
+          projectId: ProjectId.make("project-provider-session-manager"),
         });
         const childThreadId = ThreadId.make("thread-provider-session-manager-archive-once-child");
         const childRunId = idAllocator.derive.run({ threadId: childThreadId, ordinal: 1 });
