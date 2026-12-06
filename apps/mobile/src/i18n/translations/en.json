@@ -12674,11 +12674,6 @@
   "e42976095384db57": [["label"], ", ", ["summary"]],
   "ae34c537dfc5679e": "Provider-managed agent",
   "dcdf040dcbb09692": "Retry workspace preparation",
-  "34ec733c2189fb9b": "Loads the project's direnv environment with your next message.",
-  "34533e0a0f518fa3": "Could not allow the .envrc",
-  "3e65f026316258af": "Allowed · applies to your next message",
-  "97d2cd12765ccb15": "Allowing…",
-  "c7d1d24a8721f7bf": "Allow .envrc",
   "63023e9894d35df8": [["summary"], ": ", ["message"]],
   "7d74a624fd65f8a2": "Long press to copy.",
   "8657b4fbc05cc08e": "Verify Google account",
@@ -12708,6 +12703,7 @@
       }
     ]
   ],
+  "7b48305ed33b0247": "Review .envrc",
   "e7588632064e0364": "Copied",
   "83be7aade7ff6360": "Signed in",
   "ec21b232e0eacd4a": "Sign in",

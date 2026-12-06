@@ -10832,10 +10832,6 @@
       }
     ]
   ],
-  "34533e0a0f518fa3": "Could not allow the .envrc",
-  "3e65f026316258af": "Allowed · applies to your next message",
-  "97d2cd12765ccb15": "Allowing…",
-  "c7d1d24a8721f7bf": "Allow .envrc",
   "6c7a46304d5a10a9": ["Limite de uso atingido. Tente novamente após ", ["resetTime"], "."],
   "1879b8ed43369156": "Limite de uso atingido.",
   "f6d3932712b66fe8": [["label"], ", falha na chamada de ferramenta"],
@@ -10923,6 +10919,7 @@
       "c": "”"
     }
   ],
+  "7b48305ed33b0247": "Review .envrc",
   "91aadfc843c600de": "Verificar conta Google",
   "a2aaca7ff8310186": "Abrir chat",
   "3a02a2fef4bc8115": "Atividade",

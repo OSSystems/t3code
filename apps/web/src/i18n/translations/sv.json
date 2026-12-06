@@ -10757,10 +10757,6 @@
       }
     ]
   ],
-  "34533e0a0f518fa3": "Could not allow the .envrc",
-  "3e65f026316258af": "Allowed · applies to your next message",
-  "97d2cd12765ccb15": "Allowing…",
-  "c7d1d24a8721f7bf": "Allow .envrc",
   "6c7a46304d5a10a9": ["Användningsgränsen har nåtts. Försök igen efter ", ["resetTime"], "."],
   "1879b8ed43369156": "Användningsgränsen har nåtts.",
   "f6d3932712b66fe8": [["label"], ", verktygsanropet misslyckades"],
@@ -10848,6 +10844,7 @@
       "c": "”"
     }
   ],
+  "7b48305ed33b0247": "Review .envrc",
   "91aadfc843c600de": "Verifiera Google-konto",
   "a2aaca7ff8310186": "Öppna chatt",
   "3a02a2fef4bc8115": "Aktivitet",
