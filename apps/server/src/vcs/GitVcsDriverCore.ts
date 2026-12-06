@@ -4728,6 +4728,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
             maxOutputBytes: REVIEW_METADATA_MAX_OUTPUT_BYTES,
             stdin: selection?.stdin,
             ...(options?.timeoutMs !== undefined ? { timeoutMs: options.timeoutMs } : {}),
+            ...(options?.env !== undefined ? { env: options.env } : {}),
             ...(progress ? { progress } : {}),
           });
           return { selection, result };
@@ -5032,6 +5033,11 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     // The branch read above is compared and pushed by its own ref, so a checkout that changes
     // meanwhile cannot send, or vouch for, another branch's commits.
     const source = details.branch ? `refs/heads/${details.branch}` : "HEAD";
+    const pushOptions = {
+      timeoutMs: null,
+      pushes: true,
+      ...(options?.env !== undefined ? { env: options.env } : {}),
+    };
     // Callers pass exact Git remote names; trim() would strip Unicode whitespace Git allows.
     const requestedRemoteName = options?.remoteName || null;
     if (requestedRemoteName) {
@@ -5040,7 +5046,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         "GitVcsDriver.pushCurrentBranch.pushWithRequestedRemote",
         cwd,
         ["push", "--", requestedRemoteName, `${source}:refs/heads/${publishBranch}`],
-        { timeoutMs: null, pushes: true },
+        pushOptions,
       );
       return {
         status: "pushed" as const,
@@ -5158,7 +5164,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
           : "GitVcsDriver.pushCurrentBranch.pushWithUpstream",
         cwd,
         ["push", "--", remoteName, `${source}:refs/heads/${publishBranch}`],
-        { timeoutMs: null, pushes: true },
+        pushOptions,
       );
       return {
         status: "pushed" as const,
@@ -5173,7 +5179,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         "GitVcsDriver.pushCurrentBranch.pushUpstream",
         cwd,
         ["push", "--", destination.remoteName, `${source}:refs/heads/${destination.branchName}`],
-        { timeoutMs: null, pushes: true },
+        pushOptions,
       );
       return {
         status: "pushed" as const,
@@ -5199,10 +5205,12 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         detail: `Could not resolve where to push ${options.expectedBranch}. Nothing was pushed.`,
       });
     }
-    yield* executeGitWithStableDiagnostics("GitVcsDriver.pushCurrentBranch.push", cwd, ["push"], {
-      timeoutMs: null,
-      pushes: true,
-    });
+    yield* executeGitWithStableDiagnostics(
+      "GitVcsDriver.pushCurrentBranch.push",
+      cwd,
+      ["push"],
+      pushOptions,
+    );
     return {
       status: "pushed" as const,
       branch,
