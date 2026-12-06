@@ -3023,6 +3023,7 @@ function runDirenvScenario(
             ]);
           }),
         allow: () => Effect.succeed({ _tag: "Allowed" }),
+        devShells: () => Effect.succeed([]),
         inspect: () => Effect.succeedNone,
       }),
     ).pipe(Layer.merge(ProjectEnvironmentTestkit.layerApproved()));

@@ -152,6 +152,7 @@ function setup(
           diff: { PATH: "/nix/store/flake/bin", NODE_OPTIONS: null },
           changed: true,
         }),
+      devShells: () => Effect.succeed([]),
     }),
   );
   const layer = Layer.mergeAll(ProjectEnvironmentService.layer, Layer.effectDiscard(seed)).pipe(

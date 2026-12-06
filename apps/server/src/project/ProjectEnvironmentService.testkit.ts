@@ -18,5 +18,7 @@ export const layerApproved = (
       prepare: () => Effect.succeed(true),
       enabled: () => Effect.succeed(true),
       commandEnvironment: options.commandEnvironment ?? (() => Effect.undefined),
+      loadOptions: () => Effect.succeed({}),
+      devShells: () => Effect.succeed({ shells: [] }),
     }),
   );
