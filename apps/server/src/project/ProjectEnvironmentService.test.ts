@@ -319,6 +319,26 @@ describe("ProjectEnvironmentService", () => {
     }).pipe(Effect.provide(layer));
   });
 
+  it.effect("gives Git the approved environment of a thread's worktree or a project root", () => {
+    const { layer } = setup({
+      [ROOT]: { content: "use flake\n", permission: "blocked" },
+      [WORKTREE]: { content: "use flake\n", permission: "blocked" },
+    });
+    return Effect.gen(function* () {
+      const environment = yield* service;
+      expect(yield* environment.commandEnvironment({ cwd: ROOT })).toBeUndefined();
+
+      const sha256 = yield* sha("use flake\n");
+      yield* environment.approve({ projectId, threadId, sha256 });
+      const expected = { PATH: "/nix/store/flake/bin", NODE_OPTIONS: undefined };
+      expect(yield* environment.commandEnvironment({ cwd: WORKTREE, threadId })).toStrictEqual(
+        expected,
+      );
+      expect(yield* environment.commandEnvironment({ cwd: ROOT })).toStrictEqual(expected);
+      expect(yield* environment.commandEnvironment({ cwd: "/elsewhere" })).toBeUndefined();
+    }).pipe(Effect.provide(layer));
+  });
+
   it.effect("loads nothing and asks nothing when the setting is off", () => {
     const { layer, allowed } = setup(
       { [ROOT]: { content: "use flake\n", permission: "allowed" } },

@@ -90,6 +90,7 @@ import {
 } from "../textGeneration/TextGenerationPresets.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
+import * as ProjectEnvironmentService from "../project/ProjectEnvironmentService.ts";
 import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.ts";
 import type { ProviderChangeRequestActivity } from "@t3tools/source-control-core/server/PullRequestProvider";
 import * as PullRequestService from "../pullRequest/PullRequestService.ts";
@@ -976,6 +977,9 @@ export const make = Effect.gen(function* () {
   const pullRequests = yield* PullRequestService.PullRequestService;
   const threads = yield* ProjectionStore.ProjectionStoreV2;
   const projects = yield* ProjectStore.ProjectStoreV2;
+  const projectEnvironment = yield* Effect.serviceOption(
+    ProjectEnvironmentService.ProjectEnvironmentService,
+  );
   const projectSettingsFor = Effect.fnUntraced(function* (input: {
     readonly cwd: string;
     readonly threadId?: ThreadId | undefined;
@@ -1081,9 +1085,13 @@ export const make = Effect.gen(function* () {
   const pushCurrentBranch = Effect.fn("GitManager.pushCurrentBranch")(function* (
     cwd: string,
     branch: string | null,
-    expectedBranch?: string,
+    expectedBranch: string | undefined,
+    env: NodeJS.ProcessEnv | undefined,
   ) {
-    const result = yield* gitCore.pushCurrentBranch(cwd, branch, { expectedBranch });
+    const result = yield* gitCore.pushCurrentBranch(cwd, branch, {
+      expectedBranch,
+      ...(env ? { env } : {}),
+    });
     if (result.status === "pushed" && result.branch) {
       yield* shareBranchBase(cwd, result.branch);
     }
@@ -2972,6 +2980,7 @@ export const make = Effect.gen(function* () {
     progressReporter?: GitActionProgressReporter,
     actionId?: string,
     expectedBranch?: string,
+    env?: NodeJS.ProcessEnv,
   ) {
     const emit = (event: GitActionProgressPayload) =>
       progressReporter && actionId
@@ -3071,6 +3080,7 @@ export const make = Effect.gen(function* () {
           ...(!preResolvedSuggestion && customCommit ? { unverified: true } : {}),
         },
         ...(commitProgress ? { progress: commitProgress } : {}),
+        ...(env ? { env } : {}),
       })
       .pipe(Effect.catchTags({ GitNothingToCommitError: () => Effect.succeed(null) }));
     if (!committed) {
@@ -3575,8 +3585,13 @@ export const make = Effect.gen(function* () {
       );
       yield* requireApprovedPushHooks(input.cwd, status.branch);
     }
+    // Push hooks often call tools only the project's .envrc puts on PATH.
+    const hookEnv =
+      needsPush && Option.isSome(projectEnvironment)
+        ? yield* projectEnvironment.value.commandEnvironment(input)
+        : undefined;
     const push = needsPush
-      ? yield* pushCurrentBranch(input.cwd, status.branch, input.headBranch).pipe(
+      ? yield* pushCurrentBranch(input.cwd, status.branch, input.headBranch, hookEnv).pipe(
           Effect.mapError(
             (cause) =>
               pushHooksUnapproved(status.branch ?? "HEAD", cause) ??
@@ -5010,6 +5025,11 @@ export const make = Effect.gen(function* () {
 
         const currentBranch = branchStep.name ?? initialStatus.branch;
         const commitAction = isCommitAction(input.action) ? input.action : null;
+        // Commit and push hooks often call tools only the project's .envrc puts on PATH.
+        const hookEnv =
+          (commitAction || wantsPush) && Option.isSome(projectEnvironment)
+            ? yield* projectEnvironment.value.commandEnvironment(input)
+            : undefined;
         const changeRequestTerms = wantsPr ? yield* changeRequestTermsFor(input.cwd) : null;
         // A stale or missing origin/HEAD hides the default branch from status, so check here
         // before anything is committed or pushed to it.
@@ -5035,6 +5055,7 @@ export const make = Effect.gen(function* () {
                   options?.progressReporter,
                   progress.actionId,
                   stepBranch,
+                  hookEnv,
                 ),
               ),
             )
@@ -5046,6 +5067,7 @@ export const make = Effect.gen(function* () {
           wantsPush,
           changeRequestTerms,
           textGenerationSettings,
+          hookEnv,
         };
       });
 
@@ -5060,6 +5082,7 @@ export const make = Effect.gen(function* () {
           wantsPush,
           changeRequestTerms,
           textGenerationSettings,
+          hookEnv,
         } = yield* options?.withLocalChanges ? options.withLocalChanges(prepare()) : prepare();
         const { indexSyncFailed, ...commit } = { indexSyncFailed: false, ...commitStep };
 
@@ -5078,6 +5101,7 @@ export const make = Effect.gen(function* () {
                     currentBranch,
                     // The request is opened for the pushed branch, so push it by name.
                     stepBranch ?? (wantsPr ? (currentBranch ?? undefined) : undefined),
+                    hookEnv,
                   ),
                 ),
               )

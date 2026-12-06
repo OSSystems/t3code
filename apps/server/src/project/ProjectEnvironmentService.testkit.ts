@@ -4,7 +4,11 @@ import * as Layer from "effect/Layer";
 import * as ProjectEnvironmentService from "./ProjectEnvironmentService.ts";
 
 /** Every project loads its environment, and nothing waits for approval. */
-export const layerApproved = () =>
+export const layerApproved = (
+  options: {
+    readonly commandEnvironment?: ProjectEnvironmentService.ProjectEnvironmentService["Service"]["commandEnvironment"];
+  } = {},
+) =>
   Layer.succeed(
     ProjectEnvironmentService.ProjectEnvironmentService,
     ProjectEnvironmentService.ProjectEnvironmentService.of({
@@ -13,5 +17,6 @@ export const layerApproved = () =>
       approve: () => Effect.succeed({ approved: true }),
       prepare: () => Effect.succeed(true),
       enabled: () => Effect.succeed(true),
+      commandEnvironment: options.commandEnvironment ?? (() => Effect.undefined),
     }),
   );
