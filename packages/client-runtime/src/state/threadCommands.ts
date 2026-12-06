@@ -586,6 +586,10 @@ export function createThreadEnvironmentAtoms<R, E>(
           bumpMcpGatewayRevision(registry, environmentId);
         }),
     }),
+    allowDirenv: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:commands:thread:allow-direnv",
+      tag: WS_METHODS.projectEnvironmentAllowDirenv,
+    }),
   };
   const commands = {
     ...sent,
