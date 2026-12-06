@@ -10832,6 +10832,10 @@
       }
     ]
   ],
+  "34533e0a0f518fa3": "Could not allow the .envrc",
+  "3e65f026316258af": "Allowed · applies to your next message",
+  "97d2cd12765ccb15": "Allowing…",
+  "c7d1d24a8721f7bf": "Allow .envrc",
   "6c7a46304d5a10a9": ["Limite de uso atingido. Tente novamente após ", ["resetTime"], "."],
   "1879b8ed43369156": "Limite de uso atingido.",
   "f6d3932712b66fe8": [["label"], ", falha na chamada de ferramenta"],
@@ -20851,6 +20855,8 @@
   "dc537c6650e2c7b3": "cli instaladas versões mais novas disponíveis codex claude cursor grok fx kiro opencode",
   "e53f6cbec5550e10": "retomar em execução ativo interrompido trabalho reiniciar reboot máquina falha atualização do desktop automaticamente",
   "613eaeb9848690c9": "caffeinate repouso impedir manter acordado energia notebook tampa inibir",
+  "24206b260a0da7a9": "Load direnv environment",
+  "d91f201f474d7129": "envrc nix flake devenv mise dev shell path tools environment variables agents",
   "97da9f198299a802": "equilibrado desempenho economia de bateria avançado git fetch verificação de provedores atualizar host energia monitor política de ociosidade",
   "2daed4667c7dad3b": "workspace padrão modo rascunho local worktree",
   "bc2c491bd598d957": "Submódulos",

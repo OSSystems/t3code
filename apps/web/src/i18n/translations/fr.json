@@ -10869,6 +10869,10 @@
       }
     ]
   ],
+  "34533e0a0f518fa3": "Could not allow the .envrc",
+  "3e65f026316258af": "Allowed · applies to your next message",
+  "97d2cd12765ccb15": "Allowing…",
+  "c7d1d24a8721f7bf": "Allow .envrc",
   "6c7a46304d5a10a9": ["Limite d’utilisation atteinte. Réessayez après ", ["resetTime"], "."],
   "1879b8ed43369156": "Limite d’utilisation atteinte.",
   "f6d3932712b66fe8": [["label"], ", échec de l’appel d’outil"],
@@ -20943,6 +20947,8 @@
   "dc537c6650e2c7b3": "installé cli versions plus récentes disponibles codex claude cursor grok fx kiro opencode",
   "e53f6cbec5550e10": "reprendre en cours actif interrompu travail redémarrer redémarrage machine plantage mise à jour bureau automatiquement",
   "613eaeb9848690c9": "caffeinate veille empêcher rester éveillé alimentation portable capot inhiber",
+  "24206b260a0da7a9": "Load direnv environment",
+  "d91f201f474d7129": "envrc nix flake devenv mise dev shell path tools environment variables agents",
   "97da9f198299a802": "équilibré performances économie batterie avancé git fetch fournisseur état actualisation hôte énergie surveillance inactif politique",
   "2daed4667c7dad3b": "espace de travail par défaut mode brouillon local worktree",
   "bc2c491bd598d957": "Sous-modules",

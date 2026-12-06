@@ -10163,6 +10163,10 @@
       }
     ]
   ],
+  "34533e0a0f518fa3": "Could not allow the .envrc",
+  "3e65f026316258af": "Allowed · applies to your next message",
+  "97d2cd12765ccb15": "Allowing…",
+  "c7d1d24a8721f7bf": "Allow .envrc",
   "6c7a46304d5a10a9": ["사용량 한도에 도달했습니다. ", ["resetTime"], " 후에 다시 시도하세요."],
   "1879b8ed43369156": "사용량 한도에 도달했습니다.",
   "f6d3932712b66fe8": [["label"], ", 도구 호출 실패"],
@@ -19798,6 +19802,8 @@
   "dc537c6650e2c7b3": "설치된 CLI 버전 최신 사용 가능 Codex Claude Cursor Grok fx Kiro OpenCode",
   "e53f6cbec5550e10": "재개 실행 중 활성 중단된 작업 다시 시작 재부팅 머신 충돌 데스크톱 업데이트 자동",
   "613eaeb9848690c9": "caffeinate 절전 방지 깨어 있기 전원 노트북 덮개 inhibit",
+  "24206b260a0da7a9": "Load direnv environment",
+  "d91f201f474d7129": "envrc nix flake devenv mise dev shell path tools environment variables agents",
   "97da9f198299a802": "균형 성능 배터리 절약 고급 git 가져오기 제공자 상태 새로 고침 호스트 전원 모니터 유휴 정책",
   "2daed4667c7dad3b": "기본 작업 영역 모드 초안 로컬 워크트리",
   "bc2c491bd598d957": "하위 모듈",
