@@ -58,7 +58,9 @@ export function ThreadDirenvControl(props: {
         )}
       >
         {indicator === "on"
-          ? gt({ context: "direnv environment status" })`On`
+          ? query.data?.devShell
+            ? gt`On · ${{ devShell: query.data.devShell }}`
+            : gt({ context: "direnv environment status" })`On`
           : indicator === "approval"
             ? gt`Needs approval`
             : gt({ context: "direnv environment status" })`Off`}
