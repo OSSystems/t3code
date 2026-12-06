@@ -10097,6 +10097,10 @@
       }
     ]
   ],
+  "34533e0a0f518fa3": "Could not allow the .envrc",
+  "3e65f026316258af": "Allowed · applies to your next message",
+  "97d2cd12765ccb15": "Allowing…",
+  "c7d1d24a8721f7bf": "Allow .envrc",
   "6c7a46304d5a10a9": ["已达到用量限制。请在 ", ["resetTime"], " 后重试。"],
   "1879b8ed43369156": "已达到用量上限。",
   "f6d3932712b66fe8": [["label"], "，工具调用失败"],
@@ -19806,6 +19810,8 @@
   "dc537c6650e2c7b3": "已安装 cli 版本 更新 可用 codex claude cursor grok fx kiro opencode",
   "e53f6cbec5550e10": "恢复 运行中 活跃 中断 工作 重启 重新启动 机器 崩溃 桌面 更新 自动",
   "613eaeb9848690c9": "caffeinate 睡眠 阻止 保持唤醒 电源 笔记本 盖子 抑制",
+  "24206b260a0da7a9": "Load direnv environment",
+  "d91f201f474d7129": "envrc nix flake devenv mise dev shell path tools environment variables agents",
   "97da9f198299a802": "平衡 性能 省电 高级 git 获取 提供方 健康 刷新 主机 电源 监控 空闲 策略",
   "2daed4667c7dad3b": "默认 工作区 模式 草稿 本地 工作树",
   "bc2c491bd598d957": "子模块",
