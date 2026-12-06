@@ -47,6 +47,7 @@
     "enableAgentBrowserAccess": { "value": false, "locked": true },
     "enableAgentDeviceAccess": { "value": false, "locked": true },
     "enableDeviceSupport": { "value": false, "locked": true },
+    "direnvDevShell": { "value": null, "locked": true },
     "enableDirenvEnvironment": { "value": true, "locked": true },
     "trustDirenvChanges": { "value": false, "locked": true },
     "enablePreviewTunnel": { "value": false, "locked": true },

@@ -664,6 +664,7 @@ it.live.each([
             DirenvEnvironment.DirenvEnvironment,
             DirenvEnvironment.DirenvEnvironment.of({
               load: () => Effect.succeed(row.load),
+              devShells: () => Effect.succeed([]),
               allow: () => Effect.succeed({ _tag: "Allowed" }),
               inspect: () => Effect.succeedNone,
             }),
