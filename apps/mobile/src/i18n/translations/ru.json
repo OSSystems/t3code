@@ -12868,6 +12868,10 @@
   ],
   "9a37cdfacc43fef7": [["subtitle"], " ", ["reason"]],
   "3df28e6504fad0c4": "Выберите подключённое окружение в фильтре выше.",
+  "7c8d82793c9916ec": "direnv environment",
+  "a7416737a3f8b72b": "Load the project's .envrc for agents and worktree setup scripts. T3 Code asks before loading each new .envrc.",
+  "28254fe56cdb686f": "Trust .envrc changes",
+  "64f05bf3df3be93c": "Approve changes to an approved .envrc without asking. Only for repositories you fully control.",
   "5debd2174f396089": "В выбранных копиях проекта разные значения",
   "2e07ac73a545eb58": "В выбранных окружениях разные значения",
   "3c65f5fcf5915911": "Разные",
@@ -13392,6 +13396,14 @@
       "v": "v"
     }
   ],
+  "7be214a3e91c1143": "Could not approve the .envrc",
+  "c0d308d2cc4e2a6d": "The project's .envrc changed",
+  "f0c8071f54e66695": "direnv environment found",
+  "ccd0d586598af4de": "This .envrc is too large to review here. Run direnv allow in the project.",
+  "8f27709afd182485": "Agents keep their environment until you approve the change.",
+  "01b2fc8dbf959dc2": "Load its .envrc for agents and worktree setup on this machine?",
+  "5d917bcfaf26303c": "Turn off",
+  "0b5d59cd9c5a4d1c": "Approve change",
   "640735abeed14519": "Копировать план",
   "5775e5e751d0b204": "Введите путь относительно рабочей области треда. Существующий файл по этому пути будет заменён.",
   "a4c719dc1000e7a4": [
