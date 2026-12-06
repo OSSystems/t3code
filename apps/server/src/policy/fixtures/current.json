@@ -48,6 +48,7 @@
     "enableAgentDeviceAccess": { "value": false, "locked": true },
     "enableDeviceSupport": { "value": false, "locked": true },
     "enableDirenvEnvironment": { "value": true, "locked": true },
+    "trustDirenvChanges": { "value": false, "locked": true },
     "enablePreviewTunnel": { "value": false, "locked": true },
     "enableProviderUpdateChecks": { "value": true, "locked": true },
     "environmentIcon": { "value": null, "locked": true },

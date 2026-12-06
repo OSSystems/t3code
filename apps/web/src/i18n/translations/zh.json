@@ -4465,10 +4465,6 @@
   "7a9c5b35707022e9": [
     ["status", "select", { "completed": ["已读取会话“", ["title"], "”"], "declined": ["已拒绝读取会话“", ["title"], "”"], "failed": ["读取会话“", ["title"], "”失败"], "inProgress": ["正在读取会话“", ["title"], "”"], "other": ["正在读取会话“", ["title"], "”"], "stopped": ["已停止读取会话“", ["title"], "”"] }]
   ],
-  "34533e0a0f518fa3": "Could not allow the .envrc",
-  "3e65f026316258af": "Allowed · applies to your next message",
-  "97d2cd12765ccb15": "Allowing…",
-  "c7d1d24a8721f7bf": "Allow .envrc",
   "6c7a46304d5a10a9": ["已达到用量限制。请在 ", ["resetTime"], " 后重试。"],
   "1879b8ed43369156": "已达到用量上限。",
   "f6d3932712b66fe8": [["label"], "，工具调用失败"],
@@ -4501,6 +4497,7 @@
     { "i": 2, "v": "v" },
     { "t": "span", "i": 3, "c": "”" }
   ],
+  "7b48305ed33b0247": "Review .envrc",
   "91aadfc843c600de": "验证 Google 账户",
   "0aee0f02b1b40ceb": [{ "t": "span", "i": 1, "c": "回答自" }, " ", { "i": 2, "v": "v" }],
   "a2aaca7ff8310186": "打开聊天",
