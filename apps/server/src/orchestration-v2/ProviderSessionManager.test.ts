@@ -1299,6 +1299,7 @@ it.effect(
         const sibling = ThreadId.make("thread-provider-session-manager-release-sibling");
         const providerSessionId = idAllocator.derive.providerSession({
           providerInstanceId: modelSelection.instanceId,
+          projectId: ProjectId.make("project-provider-session-manager"),
         });
         yield* eventSink.write({
           events: [
@@ -1823,6 +1824,7 @@ it.effect.each([
         });
         const providerSessionId = idAllocator.derive.providerSession({
           providerInstanceId: modelSelection.instanceId,
+          projectId: ProjectId.make("project-provider-session-manager"),
         });
 
         yield* eventSink.write({
