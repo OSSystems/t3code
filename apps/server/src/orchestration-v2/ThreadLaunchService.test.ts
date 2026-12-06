@@ -17,9 +17,12 @@ import * as Stream from "effect/Stream";
 import * as McpToolkitSupport from "../../testkit/McpToolkitSupport.ts";
 import * as ServerConfig from "../config.ts";
 import * as ManagedProjectFolders from "../project/ManagedProjectFolders.ts";
+import * as ProjectEnvironmentService from "../project/ProjectEnvironmentService.ts";
+import * as ProjectEnvironmentTestkit from "../project/ProjectEnvironmentService.testkit.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.ts";
 import * as WorktreeSetupTracker from "../project/WorktreeSetupTracker.ts";
+import * as DirenvEnvironment from "../provider/DirenvEnvironment.ts";
 import type * as ServerSettings from "../serverSettings.ts";
 import * as TextGeneration from "../textGeneration/TextGeneration.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
@@ -57,6 +60,9 @@ interface LaunchFixtureOptions {
   readonly taskFolders?: Layer.Layer<TaskFolders.TaskFolders>;
   readonly generateBranchName?: TextGeneration.TextGeneration["Service"]["generateBranchName"];
   readonly serverSettings?: Parameters<typeof ServerSettings.layerTest>[0];
+  readonly projectEnvironment?: Layer.Layer<
+    DirenvEnvironment.DirenvEnvironment | ProjectEnvironmentService.ProjectEnvironmentService
+  >;
 }
 
 const makeLaunchFixture = (options: LaunchFixtureOptions) => {
@@ -135,6 +141,7 @@ const makeLaunchFixture = (options: LaunchFixtureOptions) => {
         }),
       ),
     ),
+    options.projectEnvironment ?? Layer.empty,
   ).pipe(Layer.provideMerge(base));
   const layerLaunch = Layer.fresh(ThreadLaunch.layer).pipe(Layer.provideMerge(overrides));
   return {
@@ -624,6 +631,73 @@ it.live("a plain worktree checkout skips project setup scripts for links below f
       assert.equal(fixture.setupCalls.length, 1);
     }).pipe(Effect.provide(fixture.layer));
   }),
+);
+
+it.live.each([
+  {
+    worktree: "has an .envrc",
+    load: {
+      _tag: "Loaded",
+      diff: { PATH: "/nix/store/tools/bin", STALE: null },
+      changed: true,
+    } satisfies DirenvEnvironment.DirenvLoadResult,
+    environment: { PATH: "/nix/store/tools/bin", STALE: null },
+    stages: [["environment", "done"]],
+  },
+  {
+    worktree: "has no .envrc",
+    load: { _tag: "None" } satisfies DirenvEnvironment.DirenvLoadResult,
+    environment: undefined,
+    stages: [],
+  },
+])("loads the direnv environment before setup when the worktree $worktree", (row) =>
+  withGitRepo("launch-direnv-setup-", ({ repo }) =>
+    Effect.gen(function* () {
+      const entered =
+        yield* Deferred.make<ProjectSetupScriptRunner.ProjectSetupScriptRunnerInput>();
+      const fixture = makeLaunchFixture({
+        workspaceRoot: repo,
+        runSetup: (input) => Deferred.succeed(entered, input).pipe(Effect.andThen(Effect.never)),
+        projectEnvironment: Layer.mergeAll(
+          ProjectEnvironmentTestkit.layerApproved(),
+          Layer.succeed(
+            DirenvEnvironment.DirenvEnvironment,
+            DirenvEnvironment.DirenvEnvironment.of({
+              load: () => Effect.succeed(row.load),
+              allow: () => Effect.succeed({ _tag: "Allowed" }),
+              inspect: () => Effect.succeedNone,
+            }),
+          ),
+        ),
+      });
+      yield* Effect.gen(function* () {
+        const launches = yield* ThreadLaunch.ThreadLaunchService;
+        const tracker = yield* WorktreeSetupTracker.WorktreeSetupTracker;
+        const launched = yield* launches.launch(
+          launchInput({
+            command: "command:launch:direnv-setup",
+            thread: "thread:direnv-setup",
+            message: "Start",
+            workspace: { type: "worktree", baseRef: "main" },
+          }),
+        );
+        const setup = yield* Deferred.await(entered);
+        assert.deepEqual(setup.environment, row.environment);
+        const stages = (yield* tracker.get(launched.threadId))?.stages ?? [];
+        assert.deepEqual(
+          stages.map((stage) => [stage.id, stage.status]),
+          [
+            ["fetch", "skipped"],
+            ["checkout", "done"],
+            ["submodules", "skipped"],
+            ...row.stages,
+            ["setup-script", "running"],
+            ["agent", "pending"],
+          ],
+        );
+      }).pipe(Effect.provide(fixture.layer));
+    }),
+  ),
 );
 
 it.live(
