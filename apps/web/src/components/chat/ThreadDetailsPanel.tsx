@@ -21,6 +21,7 @@ import { useState, type ComponentProps, type ReactNode } from "react";
 import { ThreadDetailsCard } from "./ThreadDetailsCard";
 import { OpenInPicker } from "./OpenInPicker";
 import { ThreadDetailsMachineLoad } from "./ThreadDetailsMachineLoad";
+import { ThreadDirenvControl, useThreadDirenvStatus } from "./ThreadDirenvControl";
 import { ThreadAutomationsPanel } from "./ThreadAutomationsPanel";
 import { ThreadRelationshipsPanel } from "./ThreadRelationshipsControl";
 import { ThreadRepositorySections } from "./ThreadRepositorySections";
@@ -109,6 +110,11 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
     props.environmentId,
     props.activeProjectScripts && visible.scripts ? props.gitCwd : null,
   );
+  const direnvStatus = useThreadDirenvStatus(
+    props.environmentId,
+    props.projectId,
+    props.isServerThread ? props.threadId : null,
+  );
   const activeThreadRef = { environmentId: props.environmentId, threadId: props.threadId };
   const project = useProject(scopeProjectRef(props.environmentId, props.projectId));
   const serverConfig = useServerConfigs().get(props.environmentId);
@@ -192,6 +198,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
           environment: density === "full" && visible.environment,
           openIn: density !== "essential" && visible.openIn && props.showOpenInPicker,
           scripts: visible.scripts && props.activeProjectScripts !== undefined,
+          direnv: density !== "essential" && direnvStatus.indicator !== null,
           branch: offersGit && folderIsRepo && visible.branch,
           // Without a branch selector, linked pull requests and issues still need somewhere to show.
           pullRequests: !(offersGit && folderIsRepo) && visible.branch,
@@ -230,6 +237,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
               displayMode="panel"
             />
           ) : null,
+          direnv: show.direnv ? <ThreadDirenvControl status={direnvStatus} /> : null,
           scripts:
             show.scripts && props.activeProjectScripts ? (
               <ProjectScriptsControl
