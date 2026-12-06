@@ -420,6 +420,7 @@ import { useProactivePanels } from "../hooks/useProactivePanels";
 import { useIncrementalTimelineEntries } from "../hooks/useIncrementalTimelineEntries";
 import { useRightPanelSurfaceClose } from "../hooks/useRightPanelSurfaceClose";
 import { ComposerBannerStack, type ComposerBannerStackItem } from "./chat/ComposerBannerStack";
+import { useProjectEnvironmentBanner } from "./chat/useProjectEnvironmentBanner";
 import { modelFallbackBannerItem } from "./chat/ComposerUsageLimits";
 import { ComposerSurface } from "./chat/ComposerSurface";
 import { hasAvailableCompactionProvider } from "./chat/compaction.logic";
@@ -1472,6 +1473,10 @@ export default function ChatView(props: ChatViewProps) {
   const activeProjectScripts = activeProject ? resolveProjectScripts(settings, activeProject) : [];
   const { projectCloneBannerItem, projectCloneSendBlockReason } =
     useProjectCloneBanner(activeProjectRef);
+  const projectEnvironmentBannerItem = useProjectEnvironmentBanner(
+    activeProjectRef,
+    isServerThread ? activeThreadId : null,
+  );
   const activeProjectDefaultModelSelection =
     !isServerThread && draftFallback
       ? draftFallback.selection
@@ -3242,6 +3247,8 @@ export default function ChatView(props: ChatViewProps) {
           ),
         ]
       : [];
+    const projectEnvironmentItems =
+      projectEnvironmentBannerItem === null ? [] : [projectEnvironmentBannerItem];
     if (!localCheckoutBranchMismatch || !showBranchMismatchBanner || !activeBranchMismatchKey) {
       return [
         ...feedbackBannerItems,
@@ -3252,6 +3259,7 @@ export default function ChatView(props: ChatViewProps) {
         ...projectCloneItems,
         ...freshSessionItems,
         ...heldSendItems,
+        ...projectEnvironmentItems,
         ...systemComposerBannerItems,
         ...handoffItems,
       ];
@@ -3265,6 +3273,7 @@ export default function ChatView(props: ChatViewProps) {
       ...projectCloneItems,
       ...freshSessionItems,
       ...heldSendItems,
+      ...projectEnvironmentItems,
       ...systemComposerBannerItems,
       ...handoffItems,
       branchMismatchBannerItem(

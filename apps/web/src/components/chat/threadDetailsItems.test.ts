@@ -67,6 +67,7 @@ describe("thread details items", () => {
       "environment",
       "workspace",
       "openIn",
+      "direnv",
       "scripts",
       "branch",
       "git",
