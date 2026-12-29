@@ -51,12 +51,14 @@ const withFakeSystemd = <A, E>(
     leftovers = false,
     liveOwner = false,
     slow = false,
+    environment = {},
   }: {
     readonly oomPolicy?: boolean;
     readonly leftovers?: boolean;
     readonly liveOwner?: boolean;
     /** Every systemd call takes a second on the test clock, which runs alongside `body`. */
     readonly slow?: boolean;
+    readonly environment?: Record<string, string>;
   } = {},
 ) =>
   Effect.gen(function* () {
@@ -120,6 +122,7 @@ const withFakeSystemd = <A, E>(
       Effect.provideService(HostProcess.Platform, "linux"),
       Effect.provideService(HostProcess.TotalMemoryBytes, () => memory.total),
       Effect.provideService(HostProcess.Environment, {
+        ...environment,
         PATH: bin,
         XDG_RUNTIME_DIR: "/run/user/1",
       }),
@@ -458,6 +461,22 @@ describe("AgentScope service", () => {
           }),
         { oomPolicy },
       ),
+  );
+
+  it.effect("leaves agent memory to the host when it manages it", () =>
+    withFakeSystemd(
+      ({ scope, calls, memory }) =>
+        Effect.gen(function* () {
+          const launch = scope.wrap({ command: "agent", args: [], name: "t", threadId: "a" });
+          yield* launch;
+          // A VM's host plugs more memory as its agents need it.
+          memory.total = 32 * GiB;
+          yield* launch;
+          const sliced = calls.filter(([, verb]) => verb === "set-property").map((args) => args[3]);
+          expect(sliced).toEqual(["app-t3code.slice"]);
+        }),
+      { environment: { T3CODE_AGENT_SLICE_MEMORY_POLICY: "host-managed" } },
+    ),
   );
 
   it.effect("follows a live memory or swap change at the next launch", () =>
